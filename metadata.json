@@ -1,0 +1,8 @@
+{
+  "name": "Metro Cat Hub",
+  "description": "Enterprise AI Portal for Metro Cat, featuring AI agent management, usage analytics, and media library.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
