@@ -1719,6 +1719,8 @@ const AgentCard = ({
   onShowGuide?: (agent: Agent) => void;
   onOpenVideoTutorial?: () => void;
 }) => {
+  const isComingSoon = ["4", "12", "13", "15", "19"].includes(agent.id);
+
   // Model colors
   let modelBadgeStyle = "bg-neutral-50 text-neutral-600 border border-neutral-100";
   if (agent.llm?.toLowerCase().includes("gemini")) {
@@ -1735,73 +1737,93 @@ const AgentCard = ({
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: Math.min(idx * 0.03, 0.3) }}
-      className="bg-white rounded-[100px_100px_60px_60px] border border-gray-200/50 p-8 pt-10 pb-9 flex flex-col justify-between shadow-lg hover:shadow-[0_30px_65px_-12px_rgba(21,42,85,0.15)] transition-all duration-500 hover:border-brand-blue/30 relative overflow-hidden group hover:-translate-y-2"
+      className={cn(
+        "rounded-[100px_100px_60px_60px] border p-8 pt-10 pb-9 flex flex-col justify-between relative overflow-hidden group transition-all duration-500",
+        isComingSoon
+          ? "bg-[#F8FAFC]/90 border-slate-200/60 shadow-sm cursor-not-allowed select-none opacity-85"
+          : "bg-white border-gray-200/50 shadow-lg hover:shadow-[0_30px_65px_-12px_rgba(21,42,85,0.15)] hover:border-brand-blue/30 hover:-translate-y-2"
+      )}
     >
       {/* Decorative vertical egg accent element */}
       <div 
         className="absolute top-0 inset-x-0 h-1.5 opacity-80 group-hover:opacity-100 transition-opacity z-10" 
-        style={{ backgroundColor: agent.color }}
+        style={{ backgroundColor: isComingSoon ? "#CBD5E1" : agent.color }}
       />
 
       {/* Top light reflection creating a physical egg gloss illusion */}
       <div className="absolute top-1 inset-x-1 h-1/3 bg-gradient-to-b from-white/70 via-white/10 to-transparent rounded-t-[100px] pointer-events-none z-10" />
 
       {/* Gloss reflection border (inner glow) on hover */}
-      <div className="absolute inset-0 rounded-[100px_100px_60px_60px] border-[1.5px] border-transparent group-hover:border-white/50 transition-all duration-300 pointer-events-none z-10" />
+      {!isComingSoon && (
+        <div className="absolute inset-0 rounded-[100px_100px_60px_60px] border-[1.5px] border-transparent group-hover:border-white/50 transition-all duration-300 pointer-events-none z-10" />
+      )}
 
       {/* Core egg yolk glowing background orb */}
-      <div 
-        className="absolute -top-6 -left-6 w-32 h-36 rounded-[50%_50%_50%_50%_/_65%_65%_35%_35%] filter blur-2xl opacity-10 transition-all duration-700 group-hover:scale-110 group-hover:opacity-20 pointer-events-none" 
-        style={{ backgroundColor: agent.color }}
-      />
+      {!isComingSoon && (
+        <div 
+          className="absolute -top-6 -left-6 w-32 h-36 rounded-[50%_50%_50%_50%_/_65%_65%_35%_35%] filter blur-2xl opacity-10 transition-all duration-700 group-hover:scale-110 group-hover:opacity-20 pointer-events-none" 
+          style={{ backgroundColor: agent.color }}
+        />
+      )}
 
       {/* Bottom helper glowing egg yolk */}
-      <div 
-        className="absolute -bottom-10 -right-10 w-28 h-32 rounded-[50%_50%_50%_50%_/_65%_65%_35%_35%] filter blur-2xl opacity-[0.06] transition-all duration-700 group-hover:scale-125 group-hover:opacity-15 pointer-events-none" 
-        style={{ backgroundColor: agent.color }}
-      />
+      {!isComingSoon && (
+        <div 
+          className="absolute -bottom-10 -right-10 w-28 h-32 rounded-[50%_50%_50%_50%_/_65%_65%_35%_35%] filter blur-2xl opacity-[0.06] transition-all duration-700 group-hover:scale-125 group-hover:opacity-15 pointer-events-none" 
+          style={{ backgroundColor: agent.color }}
+        />
+      )}
 
       <div className="relative z-10">
         {/* Header info */}
         <div className="flex items-start justify-between gap-3 mb-6 pl-4 pr-1">
-          <AgentModernIcon agent={agent} />
+          <div className={cn(isComingSoon && "filter grayscale opacity-45")}>
+            <AgentModernIcon agent={agent} />
+          </div>
           
           <div className="flex flex-col items-end gap-2 mt-1 min-w-[130px]">
             {/* Model Name showing on its own full line */}
-            <span className={cn("text-[8px] font-black tracking-widest px-2.5 py-1 rounded-lg font-mono uppercase shadow-2xs text-center w-full block truncate", modelBadgeStyle)}>
+            <span className={cn(
+              "text-[8px] font-black tracking-widest px-2.5 py-1 rounded-lg font-mono uppercase shadow-2xs text-center w-full block truncate", 
+              isComingSoon ? "bg-slate-100 text-slate-400 border border-slate-200" : modelBadgeStyle
+            )}>
               {agent.llm || "Standard Model"}
             </span>
 
             {/* Action buttons side by side */}
             <div className="flex items-center gap-1.5 self-end">
               <span className="text-[10px] font-mono font-black text-brand-slate/40 mr-1">#{idx + 1}</span>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onTogglePin(agent.id);
-                }}
-                className={cn(
-                  "p-1.5 rounded-xl transition-all cursor-pointer hover:bg-gray-100 flex items-center justify-center",
-                  isPinned ? "text-[#D97706] bg-amber-50/65" : "text-gray-300 hover:text-gray-500 hover:bg-gray-50"
-                )}
-                title={isPinned ? "ถอนหมุดออก" : "ปักหมุดเป็นผู้ช่วยใช้งานบ่อย"}
-              >
-                <Pin className={cn("w-3.5 h-3.5 stroke-[2.5]", isPinned && "fill-[#F59E0B]")} />
-              </button>
+              {!isComingSoon && (
+                <>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onTogglePin(agent.id);
+                    }}
+                    className={cn(
+                      "p-1.5 rounded-xl transition-all cursor-pointer hover:bg-gray-100 flex items-center justify-center",
+                      isPinned ? "text-[#D97706] bg-amber-50/65" : "text-gray-300 hover:text-gray-500 hover:bg-gray-50"
+                    )}
+                    title={isPinned ? "ถอนหมุดออก" : "ปักหมุดเป็นผู้ช่วยใช้งานบ่อย"}
+                  >
+                    <Pin className={cn("w-3.5 h-3.5 stroke-[2.5]", isPinned && "fill-[#F59E0B]")} />
+                  </button>
 
-              {onOpenVideoTutorial && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onOpenVideoTutorial();
-                  }}
-                  className="p-1.5 rounded-xl transition-all cursor-pointer bg-brand-yellow/10 hover:bg-brand-yellow/20 flex items-center justify-center text-brand-yellow hover:scale-105 active:scale-95 relative group/bulb border border-brand-yellow/20"
-                  title="วีดีโออธิบายและสอนการใช้งานระบบอย่างละเอียด"
-                >
-                  <Lightbulb className="w-3.5 h-3.5 fill-brand-yellow/35 group-hover/bulb:scale-110 transition-transform duration-300 shrink-0" />
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-500 rounded-full animate-ping" />
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-550 rounded-full" />
-                </button>
+                  {onOpenVideoTutorial && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenVideoTutorial();
+                      }}
+                      className="p-1.5 rounded-xl transition-all cursor-pointer bg-brand-yellow/10 hover:bg-brand-yellow/20 flex items-center justify-center text-brand-yellow hover:scale-105 active:scale-95 relative group/bulb border border-brand-yellow/20"
+                      title="วีดีโออธิบายและสอนการใช้งานระบบอย่างละเอียด"
+                    >
+                      <Lightbulb className="w-3.5 h-3.5 fill-brand-yellow/35 group-hover/bulb:scale-110 transition-transform duration-300 shrink-0" />
+                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-500 rounded-full animate-ping" />
+                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-550 rounded-full" />
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -1809,12 +1831,18 @@ const AgentCard = ({
 
         {/* Agent Title & Description */}
         <div className="pl-4 pr-2">
-          <h3 className="text-base font-extrabold text-[#152A55] group-hover:text-brand-blue mb-3 flex items-center gap-2 tracking-tight transition-colors">
+          <h3 className={cn(
+            "text-base font-extrabold mb-3 flex items-center gap-2 tracking-tight transition-colors",
+            isComingSoon ? "text-slate-400" : "text-[#152A55] group-hover:text-brand-blue"
+          )}>
             <span className="truncate">{agent.name}</span>
           </h3>
 
           {agent.bulletPoints && agent.bulletPoints.length > 0 ? (
-            <ul className="space-y-2 text-xs text-brand-slate font-medium mb-6 leading-relaxed select-none">
+            <ul className={cn(
+              "space-y-2 text-xs font-medium mb-6 leading-relaxed select-none",
+              isComingSoon ? "text-slate-400 opacity-60" : "text-brand-slate"
+            )}>
               {agent.bulletPoints.map((pt, index) => (
                 <li key={index} className="flex items-start gap-1.5">
                   <ChevronRight className="w-4 h-4 mt-0.5 text-brand-blue/50 shrink-0" />
@@ -1823,7 +1851,10 @@ const AgentCard = ({
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-brand-slate font-medium leading-relaxed mb-6 whitespace-pre-line opacity-80 select-none">
+            <p className={cn(
+              "text-xs font-medium leading-relaxed mb-6 whitespace-pre-line select-none",
+              isComingSoon ? "text-slate-400 opacity-60" : "text-brand-slate opacity-80"
+            )}>
               {agent.description}
             </p>
           )}
@@ -1832,26 +1863,34 @@ const AgentCard = ({
 
       {/* Action Buttons split */}
       <div className="pt-2 px-2 relative z-10 flex gap-2 w-full">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onShowGuide?.(agent);
-          }}
-          className="w-[43%] text-center py-3.5 rounded-[22px] text-[11px] font-black tracking-widest text-[#152A55] border border-gray-250 bg-white hover:bg-gray-50/90 transition-all duration-300 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-1 group/guide"
-          title="อธิบายวิธีการใช้งานผู้ช่วยคนนี้"
-        >
-          <HelpCircle className="w-3.5 h-3.5 text-brand-blue/70 group-hover/guide:scale-110 transition-transform duration-300 shrink-0" />
-          <span>วิธีใช้งาน</span>
-        </button>
+        {isComingSoon ? (
+          <div className="w-full text-center py-3.5 rounded-[22px] text-[11px] font-black tracking-widest text-slate-400 bg-slate-100 border border-slate-200 flex items-center justify-center gap-1.5 select-none font-mono">
+            <span>Coming Soon</span>
+          </div>
+        ) : (
+          <>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onShowGuide?.(agent);
+              }}
+              className="w-[43%] text-center py-3.5 rounded-[22px] text-[11px] font-black tracking-widest text-[#152A55] border border-gray-250 bg-white hover:bg-gray-50/90 transition-all duration-300 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-1 group/guide"
+              title="อธิบายวิธีการใช้งานผู้ช่วยคนนี้"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-brand-blue/70 group-hover/guide:scale-110 transition-transform duration-300 shrink-0" />
+              <span>วิธีใช้งาน</span>
+            </button>
 
-        <button
-          onClick={() => onRequest(agent)}
-          className="w-[57%] text-center py-3.5 rounded-[22px] text-[11px] font-black tracking-widest text-brand-blue bg-brand-yellow hover:bg-[#FCD34D] shadow-md shadow-brand-yellow/15 hover:shadow-brand-yellow/35 transition-all duration-300 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-1.5 group/btn relative overflow-hidden"
-        >
-          <div className="absolute inset-0 bg-white/10 opacity-0 group-hover/btn:opacity-100 transition-opacity pointer-events-none" />
-          <span>Request</span>
-          <Sparkles className="w-3.5 h-3.5 text-brand-blue group-hover/btn:rotate-12 transition-transform duration-300 shrink-0" />
-        </button>
+            <button
+              onClick={() => onRequest(agent)}
+              className="w-[57%] text-center py-3.5 rounded-[22px] text-[11px] font-black tracking-widest text-brand-blue bg-brand-yellow hover:bg-[#FCD34D] shadow-md shadow-brand-yellow/15 hover:shadow-brand-yellow/35 transition-all duration-300 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-1.5 group/btn relative overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-white/10 opacity-0 group-hover/btn:opacity-100 transition-opacity pointer-events-none" />
+              <span>Request</span>
+              <Sparkles className="w-3.5 h-3.5 text-brand-blue group-hover/btn:rotate-12 transition-transform duration-300 shrink-0" />
+            </button>
+          </>
+        )}
       </div>
     </motion.div>
   );
@@ -2118,8 +2157,9 @@ const DashboardView = ({
           ? (deptEnabledAgents[userBranchName] || SUMMARY_TABLE_AGENTS.map(a => a.id))
           : SUMMARY_TABLE_AGENTS.map(a => a.id);
         
+        const comingSoonIds = ["4", "12", "13", "15", "19"];
         const pinnedAgents = SUMMARY_TABLE_AGENTS.filter(
-          agent => enabledIds.includes(agent.id) && pinnedAgentIds.includes(agent.id)
+          agent => enabledIds.includes(agent.id) && pinnedAgentIds.includes(agent.id) && !comingSoonIds.includes(agent.id)
         );
 
         if (pinnedAgents.length === 0) return null;
