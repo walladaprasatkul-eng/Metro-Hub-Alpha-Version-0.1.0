@@ -97,6 +97,10 @@ import {
 
 // --- Shared Utils ---
 
+const formatBranchName = (name: string) => {
+  return name.replace(/^\d+\s+/, "");
+};
+
 const isAgentActive = (
   user: User,
   agentName: string,
@@ -751,7 +755,7 @@ const SecondarySidebarContent = ({
                           "text-[11px] font-bold transition-all truncate",
                           isSelected ? "text-white" : "text-brand-slate group-hover:text-brand-blue"
                         )}>
-                          {branch.name}
+                          {formatBranchName(branch.name)}
                         </span>
                       </div>
                       
@@ -1518,7 +1522,7 @@ const ModelDropdown = ({
                           >
                             <div className="flex items-center gap-3">
                               <span className={isSelected ? "text-white" : ""}>{modelIcon}</span>
-                              <span className={cn(isActive ? "text-[#152A55]" : "text-gray-450")}>{model}</span>
+                              <span className={cn(isSelected ? "text-white" : isActive ? "text-[#152A55]" : "text-gray-450")}>{model}</span>
                             </div>
                             {isSelected && (
                               <div className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[9px] font-extrabold text-white">✓</div>
@@ -3084,7 +3088,7 @@ const SelectAgentsModal = ({
                 </div>
                 <div>
                   <h3 className="text-base font-black uppercase tracking-wide">
-                    {branch.name} - สิทธิ์ AI Agents
+                    {formatBranchName(branch.name)} - สิทธิ์ AI Agents
                   </h3>
                   <p className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mt-1">
                     เลือกเปิดใช้งานเครื่องมือ AI ที่ต้องการอนุญาต
@@ -3704,8 +3708,8 @@ const AdminView = ({
                       </div>
                       <div className="min-w-0">
                         <div className="text-[9px] font-black uppercase text-brand-slate opacity-40 font-mono tracking-wider">Strategic SBU</div>
-                        <h4 className="text-xs font-black text-brand-blue truncate" title={branch.name}>
-                          {branch.name}
+                        <h4 className="text-xs font-black text-brand-blue truncate" title={formatBranchName(branch.name)}>
+                          {formatBranchName(branch.name)}
                         </h4>
                       </div>
                     </div>
@@ -4219,7 +4223,7 @@ const AGENT_GUIDES: Record<string, {
     purpose: "ค้นหาและสอบถามกฎระเบียบ สวัสดิการ วันลา หรือนโยบายบริษัทภายใน เพื่อความสะดวกโดยไม่ต้องรื้อหาเอกสารในตู้หรือแชร์ไดรฟ์ของแผนก",
     inputs: "คีย์เวิร์ดคำค้น หรือข้อมูลอ้างอิงสวัสดิการของหน่วยงาน เช่น อัปโหลดไฟล์คู่มือพนักงาน เพื่อขุดค้นข้อมูลที่มีปริมาณมากได้แม่นยำที่สุด",
     howToUse: "หลังเข้าสู่ห้องแชท ให้ระบุหัวข้อสวัสดิการ หรืออัปโหลดเอกสารนโยบายของแผนก จากนั้นป้อนคำถามเด่นที่อยากให้ถอดรายละเอียด",
-    examplePrompt: "สวัสดิการค่าทำฟันและตรวจสายตาประจำปีของพนักงานประจำ แตกต่างจากพนักงานสัญญาจ้างอย่างไร และต้องยื่นเอกสารอย่างไรผ่านระบบ?",
+    examplePrompt: "สวัสดิการของบริษัทมีอะไรบ้าง",
     tips: [
       "บอกประเภทพนักงาน เช่น 'พนักงานพ้นทดลองงาน' เพื่อให้ AI ตอบได้แม่นยำยิ่งขึ้น",
       "มีระบบอ้างอิงสรุปสไลด์ ช่วยสแกนประเด็นขัดข้องตามดุลภาพได้อย่างรอบด้าน"
@@ -5575,11 +5579,11 @@ const AllAIAgentView = ({
               Active Workspace
             </div>
             <h2 className="text-2xl md:text-3xl font-black tracking-tight flex items-center gap-3">
-              <span>{selectedBranch ? selectedBranch.name : "Summary Agent"}</span>
+              <span>{selectedBranch ? formatBranchName(selectedBranch.name) : "Summary Agent"}</span>
             </h2>
             <p className="text-white/60 text-xs font-bold mt-1.5 leading-relaxed max-w-xl">
               {selectedBranch 
-                ? `คุณเข้าใช้งานระบบผู้ช่วย AI สำหรับหน่วยงาน ${selectedBranch.name} แล้ว เลือกใช้งานเครื่องมือ AI ทั้ง ${visibleAgents.length} ตัวที่ปรับแต่งเฉพาะหน่วยงานของคุณได้ทันที`
+                ? `คุณเข้าใช้งานระบบผู้ช่วย AI สำหรับหน่วยงาน ${formatBranchName(selectedBranch.name)} แล้ว เลือกใช้งานเครื่องมือ AI ทั้ง ${visibleAgents.length} ตัวที่ปรับแต่งเฉพาะหน่วยงานของคุณได้ทันที`
                 : "ยินดีต้อนรับสู่หน้ารวมระบบผู้ช่วย AI ขององค์กร Metro Agents"}
             </p>
           </div>
@@ -5590,7 +5594,7 @@ const AllAIAgentView = ({
               </div>
               <div>
                 <div className="text-[10px] font-black uppercase text-white/50 tracking-wider font-mono">Selected Department</div>
-                <div className="text-xs font-extrabold text-white">{selectedBranch.name}</div>
+                <div className="text-xs font-extrabold text-white">{formatBranchName(selectedBranch.name)}</div>
               </div>
             </div>
           )}
@@ -5679,7 +5683,7 @@ const ChatSessionView = ({
   >(() => {
     if (initialMessages && initialMessages.length > 0) return initialMessages;
     
-    const branchText = selectedBranch ? ` (${selectedBranch.name})` : "";
+    const branchText = selectedBranch ? ` (${formatBranchName(selectedBranch.name)})` : "";
     return [
       {
         id: "1",
@@ -5694,7 +5698,7 @@ const ChatSessionView = ({
     if (initialMessages && initialMessages.length > 0) {
       setMessages(initialMessages);
     } else {
-      const branchText = selectedBranch ? ` (${selectedBranch.name})` : "";
+      const branchText = selectedBranch ? ` (${formatBranchName(selectedBranch.name)})` : "";
       setMessages([
         {
           id: "1",
